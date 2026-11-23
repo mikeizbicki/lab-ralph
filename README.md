@@ -187,19 +187,25 @@ $ cat > ~/ralph.sh <<'EOFF'
 # and a shell script is a different process than your interactive bash repl.
 eval "$(dic --init)" 2>/dev/null
 
+# we will store all of the intermediate output in a temporary file;
+# `mktemp` creates a file in the /tmp folder and prints the path to stdout;
+# /tmp is regularly deleted by the operating system,
+# so these files do not "permanently" use disk space
+tmpfile=$(mktemp)
+
 # the loop is below
 for i in $(seq 0 99); do
     echo '----------------------------------------'
     echo "ralph loop i=$i"
     echo '----------------------------------------'
-    if sandbox ./test.sh > /tmp/out 2>&1; then
+    if sandbox ./test.sh > "$tmpfile" 2>&1; then
         echo "tests pass after $i rounds"
         exit 0
     fi
     committe "$@" <<EOF
 $(files-to-prompt markdown_compiler/)
 
-$(cat /tmp/out)
+$(cat "$tmpfile")
 
 fix the broken test
 EOF
@@ -323,7 +329,9 @@ Applying these fixes, itera should go brr for a few minutes again and then give 
 ## Submission
 
 Push your `markdown-compiler-solutionish` repo to github with the fix added.
+Submit the url to canvas.
 
+<!--
 ### Optional Pagila
 
 The ralph loop with deepseek is powerful enough to complete all of the pagila programming assignments.
@@ -371,3 +379,4 @@ For sandboxing:
     This is mostly safe because the actual LLM code will be running inside a docker container, and so it can't get into too much trouble no matter what it does.
 
     (There are more sophisticated things that you could do for a stronger sandbox, but that's beyond the scope of what you should worry about for now.)
+-->
